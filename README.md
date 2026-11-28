@@ -26,26 +26,29 @@ open http://localhost:8000   # macOS
 ## ✨ Características
 
 - **Búsqueda en tiempo real** — filtrá comandos escribiendo en la barra superior (o presioná `/`)
-- **Copia con un clic** — cada comando tiene un botón "copiar" para pegarlo directo en la terminal
+- **Copia con un clic** — cada comando tiene un botón de copiar para pegarlo directo en la terminal, con resaltado de sintaxis
 - **23 categorías** organizadas por tema (el contador del footer se calcula solo)
 - **5 playbooks** — recetas paso a paso (hardening de VPS, deploy Node + PM2 + Nginx + SSL, diagnóstico de servidor lento, swap, backup de MySQL) con variables editables (`usuario`, `dominio`...) que se aplican a todos los comandos, progreso por paso y botón *copiar como script* (los pasos peligrosos salen comentados)
-- **Enlaces directos** — `#pb-<id>` para un playbook, `#c-<categoria>-<n>` para un comando (botón *enlace* en cada tarjeta)
+- **Enlaces directos** — `#pb-<id>` para un playbook, `#c-<categoria>-<n>` para un comando (botón de enlace en cada comando)
 - **HTML saneado** — solo se permiten `<b>`, `<i>`, `<code>` y `<br>` en los textos del JSON
 - **Sin dependencias** — HTML, CSS y JS planos, sin build ni paquetes
-- **Tema terminal** — modo oscuro y claro con persistencia y preferencia del sistema
-- **Navegación lateral** — TOC sticky con highlight por scroll
+- **Temas oscuro y claro** — con persistencia y preferencia del sistema
+- **Navegación lateral** — índice fijo con sección activa; en móvil, menú desplegable
 - **Warnings visuales** — comandos destructivos marcados en rojo con advertencias
 - **Responsive** — funciona en desktop y mobile
+- **Atajos** — `/` o `Ctrl/⌘ + K` enfocan el buscador, `Esc` lo limpia
 
 ## 📂 Estructura del proyecto
 
 ```
 linux-commands/
 ├── index.html      ← Página principal (estructura HTML)
-├── css/styles.css  ← Estilos (tema terminal)
+├── css/styles.css  ← Estilos (temas oscuro y claro)
+├── public/fonts/      ← Fuentes web autoalojadas (licencia OFL)
 ├── js/app.js          ← Carga de datos, render del catálogo, búsqueda y enlaces directos
 ├── js/core.js         ← Lógica pura (saneado, variables, validación, script); testeable en Node
 ├── js/playbooks-ui.js ← Render e interacción de los playbooks
+├── js/copy.js         ← Copiar al portapapeles con estado en el botón
 ├── js/data.json       ← Catálogo de comandos
 ├── js/playbooks.json  ← Playbooks paso a paso
 ├── tests/             ← Tests con `node --test`
@@ -151,7 +154,7 @@ Valida la lógica de `js/core.js`, el catálogo y los playbooks. Para lo visual,
 - HTML5
 - CSS custom (variables, grid, flexbox, backdrop-filter)
 - Vanilla JavaScript (sin frameworks)
-- Fuente: JetBrains Mono + IBM Plex Sans
+- Fuentes: Bricolage Grotesque, Instrument Sans e IBM Plex Mono (autoalojadas)
 
 ## 📄 Licencia
 

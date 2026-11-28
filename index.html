@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Manual de referencia con comandos de Linux y playbooks para administrar tu propio VPS.">
 <title>vps - Manual de operaciones</title>
 <script>
   (function(){
@@ -12,42 +13,79 @@
     document.documentElement.setAttribute('data-theme', t);
   })();
 </script>
-<link rel="icon" type="image/x-icon" href="/public/favicon.png">
+<link rel="icon" type="image/png" href="./public/favicon.png">
+<link rel="preload" href="./public/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./public/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
+<a class="skip" href="#content">Saltar al contenido</a>
 
-<div class="termbar">
-  <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
-  <div class="path"><b>admin@vps</b>cat manual-autogestion.md</div>
-  <div class="searchwrap"> 
-    <input id="search" type="text" placeholder="filtrar comandos..." autocomplete="off">
-    <span class="hint">/</span>
-  </div>
-  <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar entre tema oscuro y claro" title="Cambiar tema">
-    <svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
-    <svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-</button>
-  <a href="https://github.com/lnardev/linux-dev" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="GitHub">
-    <img src="/public/github_dark.svg" alt="GitHub" class="gh-ic gh-dark" width="20" height="20">
-    <img src="/public/github_light.svg" alt="GitHub" class="gh-ic gh-light" width="20" height="20">
+<header class="topbar">
+  <button id="menu-toggle" class="iconbtn menu-toggle" type="button" aria-label="Abrir índice" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+  </button>
+
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">&gt;_</span>
+    <span class="brand-text"><strong>vps</strong><span>manual de operaciones</span></span>
   </a>
-</div>
 
-<div class="shell">
-  <nav class="toc" id="toc"></nav>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Filtrar comandos…" aria-label="Filtrar comandos" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </div>
+
+  <div class="top-actions">
+    <button id="theme-toggle" class="iconbtn" type="button" aria-label="Cambiar entre tema oscuro y claro" title="Cambiar tema">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a href="https://github.com/lnardev/linux-dev" target="_blank" rel="noopener noreferrer" class="iconbtn" aria-label="GitHub">
+      <img src="./public/github_dark.svg" alt="" class="gh-dark" width="20" height="20">
+      <img src="./public/github_light.svg" alt="" class="gh-light" width="20" height="20">
+    </a>
+  </div>
+</header>
+
+<div class="layout" id="top">
+  <aside class="sidebar" id="sidebar">
+    <nav class="toc" id="toc" aria-label="Índice"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
 
   <main>
     <div class="hero">
-      <div class="eyebrow">Manual de referencia</div>
-      <h1>Autogestión de un VPS<span class="blink"></span></h1>
-      <p>Todos los comandos de Linux que necesitás dominar para administrar tu propio servidor: sistema, archivos, red, firewall, servicios, Docker y Nginx. Pensado como referencia rápida — filtrá con el buscador o navegá por categoría.</p>
-      <div class="tags">
-        <span>Ubuntu / Debian</span><span>systemd</span><span>UFW</span><span>Docker</span><span>Nginx</span><span>SSH</span><span>Bash</span><span>PM2</span>
+      <div class="hero-copy">
+        <p class="eyebrow">Manual de referencia</p>
+        <h1>Autogestión <em>de un VPS<span class="cursor" aria-hidden="true"></span></em></h1>
+        <p class="lead">Todos los comandos de Linux que necesitás dominar para administrar tu propio servidor: sistema, archivos, red, firewall, servicios, Docker y Nginx. Filtrá con el buscador o navegá por categoría.</p>
+        <ul class="tags" aria-label="Accesos rápidos">
+          <li><a href="#paquetes">Ubuntu / Debian</a></li>
+          <li><a href="#systemd">systemd</a></li>
+          <li><a href="#ufw">UFW</a></li>
+          <li><a href="#docker">Docker</a></li>
+          <li><a href="#nginx">Nginx</a></li>
+          <li><a href="#ssh">SSH</a></li>
+          <li><a href="#bash">Bash</a></li>
+          <li><a href="#pm2">PM2</a></li>
+        </ul>
       </div>
+      <dl class="stats">
+        <div><dt>comandos</dt><dd id="stat-commands">—</dd></div>
+        <div><dt>categorías</dt><dd id="stat-categories">—</dd></div>
+        <div><dt>playbooks</dt><dd id="stat-playbooks">—</dd></div>
+      </dl>
     </div>
 
+    <p class="results" id="results" role="status" hidden></p>
     <div id="content"></div>
+    <div class="no-results" id="no-results" hidden>
+      <strong>Sin coincidencias</strong>
+      <p>Probá con el nombre del programa o una palabra de la descripción.</p>
+      <button type="button" class="btn" id="clear-search">Limpiar búsqueda</button>
+    </div>
 
     <footer>
       <div><span id="cat-count">23</span> categorías · generado para uso local · sin dependencias externas</div>

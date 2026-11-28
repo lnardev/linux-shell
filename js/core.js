@@ -129,3 +129,35 @@ export function parseHash(hash, catalog, playbooks) {
   }
   return catalog.some((c) => c.id === id) ? { type: 'category', id } : null;
 }
+
+const CMD_TOKEN = /"(?:\\.|[^"\\])*"|'[^']*'|\s+|&&|\|\||[|;]|[^\s"'|;&]+|[\s\S]/g;
+
+function span(kind, text) {
+  return `<span class="tk-${kind}">${escapeHtml(text)}</span>`;
+}
+
+/** Escaped HTML for a shell command with program, flag, string, operator and comment tokens wrapped. */
+export function highlightCommand(cmd) {
+  let out = '';
+  let expectBin = true;
+  let comment = false;
+  for (const [token] of cmd.matchAll(CMD_TOKEN)) {
+    if (token.includes('\n')) { comment = false; expectBin = true; out += token; continue; }
+    if (/^\s+$/.test(token)) { out += token; continue; }
+    if (comment || token.startsWith('#')) { comment = true; out += span('com', token); continue; }
+    if (/^(&&|\|\||[|;])$/.test(token)) { out += span('op', token); expectBin = true; continue; }
+    if (/^["']./.test(token)) { out += span('str', token); expectBin = false; continue; }
+    if (token.startsWith('-')) { out += span('flag', token); continue; }
+    if (expectBin && !token.includes('=')) { out += span('bin', token); expectBin = token === 'sudo'; continue; }
+    out += escapeHtml(token);
+  }
+  return out;
+}
+
+export function catalogStats(catalog, playbooks) {
+  return {
+    categories: catalog.length,
+    commands: catalog.reduce((total, cat) => total + cat.items.length, 0),
+    playbooks: playbooks.length,
+  };
+}
