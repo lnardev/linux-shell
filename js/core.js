@@ -130,7 +130,7 @@ export function parseHash(hash, catalog, playbooks) {
   return catalog.some((c) => c.id === id) ? { type: 'category', id } : null;
 }
 
-const CMD_TOKEN = /"(?:\\.|[^"\\])*"|'[^']*'|\s+|&&|\|\||[|;]|[^\s"'|;&]+|[\s\S]/g;
+const CMD_TOKEN = /(?<![^\s;|&])#[^\n]*|"(?:\\.|[^"\\])*"|'[^']*'|\s+|&&|\|\||[|;]|[^\s"'|;&]+|[\s\S]/g;
 
 function span(kind, text) {
   return `<span class="tk-${kind}">${escapeHtml(text)}</span>`;
@@ -140,13 +140,11 @@ function span(kind, text) {
 export function highlightCommand(cmd) {
   let out = '';
   let expectBin = true;
-  let comment = false;
   for (const [token] of cmd.matchAll(CMD_TOKEN)) {
-    if (token.includes('\n')) { comment = false; expectBin = true; out += token; continue; }
-    if (/^\s+$/.test(token)) { out += token; continue; }
-    if (comment || token.startsWith('#')) { comment = true; out += span('com', token); continue; }
+    if (/^\s+$/.test(token)) { expectBin ||= token.includes('\n'); out += token; continue; }
+    if (token.startsWith('#')) { out += span('com', token); continue; }
     if (/^(&&|\|\||[|;])$/.test(token)) { out += span('op', token); expectBin = true; continue; }
-    if (/^["']./.test(token)) { out += span('str', token); expectBin = false; continue; }
+    if (/^["'][\s\S]/.test(token)) { out += span('str', token); expectBin = false; continue; }
     if (token.startsWith('-')) { out += span('flag', token); continue; }
     if (expectBin && !token.includes('=')) { out += span('bin', token); expectBin = token === 'sudo'; continue; }
     out += escapeHtml(token);
