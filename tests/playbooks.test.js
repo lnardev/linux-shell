@@ -80,3 +80,33 @@ test('writeStored does not throw when storage throws and round-trips otherwise',
   writeStored(ok, 'k', { a: 2 });
   assert.deepEqual(readStored(ok, 'k', null), { a: 2 });
 });
+
+import { readFileSync } from 'node:fs';
+
+const realPlaybooks = JSON.parse(readFileSync(new URL('../js/playbooks.json', import.meta.url), 'utf8'));
+const caddyDocker = realPlaybooks.find((p) => p.id === 'caddy-docker');
+
+test('caddy-docker keeps Caddy placeholders literal after applyVars', () => {
+  const caddyfile = caddyDocker.steps.find((s) => s.cmd.includes('conf/Caddyfile > /dev/null <<'));
+  const out = applyVars(caddyfile.cmd, { dominio: 'mi.dev', api_dominio: 'api.mi.dev', email: 'ops@mi.dev', dir: '/opt/caddy' });
+  assert.ok(out.includes('https://mi.dev{uri}'));
+  assert.ok(!extractVars(caddyfile.cmd).includes('uri'));
+});
+
+test('caddy-docker script comments out the danger step', () => {
+  const danger = caddyDocker.steps.find((s) => s.danger);
+  assert.ok(danger);
+  assert.ok(toScript(caddyDocker, {}).includes(`# ⚠ PELIGRO: ${danger.warn}\n# ${danger.cmd.split('\n')[0]}`));
+});
+
+test('caddy-docker heredocs close with a bare EOF line', () => {
+  const heredocs = caddyDocker.steps.filter((s) => s.cmd.includes("<<'EOF'"));
+  assert.ok(heredocs.length >= 2);
+  for (const s of heredocs) assert.ok(s.cmd.endsWith('\nEOF'), s.title);
+});
+
+test('caddy-docker email var has no stored default', () => {
+  const email = caddyDocker.vars.find((v) => v.name === 'email');
+  assert.ok(email);
+  assert.ok(!email.default);
+});

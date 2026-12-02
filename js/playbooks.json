@@ -393,5 +393,128 @@
         "danger": true
       }
     ]
+  },
+  {
+    "id": "caddy-docker",
+    "title": "Caddy como proxy reverso con HTTPS para apps Docker",
+    "time": "20 min",
+    "desc": "Publica un frontend y un backend dockerizados detrás de Caddy (también en Docker) con certificados Let's Encrypt automáticos. Requiere Docker con Compose, un usuario con sudo y los dominios apuntando a la IP del VPS.",
+    "vars": [
+      {
+        "name": "dominio",
+        "label": "Dominio del frontend",
+        "default": "ejemplo.com"
+      },
+      {
+        "name": "api_dominio",
+        "label": "Dominio del backend (API)",
+        "default": "api.ejemplo.com"
+      },
+      {
+        "name": "email",
+        "label": "Email para avisos de Let's Encrypt"
+      },
+      {
+        "name": "dir",
+        "label": "Directorio de Caddy",
+        "default": "/opt/caddy"
+      },
+      {
+        "name": "red",
+        "label": "Red Docker compartida",
+        "default": "proxy"
+      },
+      {
+        "name": "front",
+        "label": "Contenedor del frontend",
+        "default": "frontend"
+      },
+      {
+        "name": "front_puerto",
+        "label": "Puerto interno del frontend",
+        "default": "80"
+      },
+      {
+        "name": "api",
+        "label": "Contenedor del backend",
+        "default": "backend"
+      },
+      {
+        "name": "api_puerto",
+        "label": "Puerto interno del backend",
+        "default": "8080"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Verificar el DNS",
+        "cmd": "dig +short {{dominio}} {{api_dominio}} && curl -4 -s ifconfig.me",
+        "desc": "Las IPs de los dominios deben coincidir con la IP pública del VPS. Si no, Let's Encrypt no puede validar el dominio."
+      },
+      {
+        "title": "Comprobar que los puertos 80 y 443 están libres",
+        "cmd": "sudo ss -tlnp '( sport = :80 or sport = :443 )'",
+        "desc": "Sin salida = libres. Si aparece <b>nginx</b> o <b>apache2</b>, liberalos en el paso siguiente."
+      },
+      {
+        "title": "Liberar los puertos (Nginx)",
+        "cmd": "sudo systemctl disable --now nginx",
+        "desc": "Solo si Nginx ocupa el 80/443. Para Apache: <code>sudo systemctl disable --now apache2</code>.",
+        "warn": "Los sitios servidos por Nginx dejan de responder. Migrá su config al Caddyfile antes.",
+        "danger": true
+      },
+      {
+        "title": "Abrir el firewall",
+        "cmd": "sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw allow 443/udp",
+        "desc": "80 para el reto ACME y la redirección a HTTPS, 443/tcp para HTTPS y 443/udp para HTTP/3."
+      },
+      {
+        "title": "Crear la red compartida",
+        "cmd": "docker network create {{red}}",
+        "desc": "Caddy y tus apps se ven por nombre de contenedor dentro de esta red."
+      },
+      {
+        "title": "Conectar tus contenedores a la red",
+        "cmd": "docker network connect {{red}} {{front}} && docker network connect {{red}} {{api}}",
+        "desc": "Para que sea permanente, en el <code>compose.yml</code> de cada app declará la red externa <code>{{red}}</code> (<code>networks: {{red}}: external: true</code>) y reemplazá <code>ports:</code> por <code>expose:</code>.",
+        "warn": "Un puerto publicado con -p 8080:8080 queda abierto a internet aunque UFW lo bloquee: Docker se salta UFW. Quitá ports: o usá 127.0.0.1:8080:8080."
+      },
+      {
+        "title": "Crear el directorio de Caddy",
+        "cmd": "sudo mkdir -p {{dir}}/conf && sudo chown -R $USER: {{dir}}",
+        "desc": "Guarda el Caddyfile (en <code>conf/</code>) y el <code>compose.yml</code>."
+      },
+      {
+        "title": "Escribir el Caddyfile",
+        "cmd": "tee {{dir}}/conf/Caddyfile > /dev/null <<'EOF'\n{\n    email {{email}}\n}\n\n(seguridad) {\n    encode zstd gzip\n    header {\n        Strict-Transport-Security \"max-age=31536000; includeSubDomains\"\n        X-Content-Type-Options nosniff\n        Referrer-Policy strict-origin-when-cross-origin\n        -Server\n    }\n}\n\n{{dominio}} {\n    import seguridad\n    reverse_proxy {{front}}:{{front_puerto}}\n}\n\nwww.{{dominio}} {\n    redir https://{{dominio}}{uri} permanent\n}\n\n{{api_dominio}} {\n    import seguridad\n    reverse_proxy {{api}}:{{api_puerto}}\n}\nEOF",
+        "desc": "Un bloque por dominio: Caddy obtiene y renueva cada certificado y redirige HTTP → HTTPS. Completá el <b>email</b> o borrá el bloque global.",
+        "flags": "Para probar sin consumir límites de Let's Encrypt, agregá <b>acme_ca https://acme-staging-v02.api.letsencrypt.org/directory</b> en el bloque global y quitalo al terminar. Si no usás www, borrá ese bloque (necesita su propio registro DNS)."
+      },
+      {
+        "title": "Escribir el compose.yml de Caddy",
+        "cmd": "tee {{dir}}/compose.yml > /dev/null <<'EOF'\nservices:\n  caddy:\n    image: caddy:2\n    container_name: caddy\n    restart: unless-stopped\n    ports:\n      - \"80:80\"\n      - \"443:443\"\n      - \"443:443/udp\"\n    volumes:\n      - ./conf:/etc/caddy\n      - caddy_data:/data\n      - caddy_config:/config\n    networks:\n      - {{red}}\n\nvolumes:\n  caddy_data:\n  caddy_config:\n\nnetworks:\n  {{red}}:\n    external: true\nEOF",
+        "desc": "Monta el <b>directorio</b> conf (no el archivo: los editores cambian el inode y rompen el reload). El volumen <b>caddy_data</b> guarda los certificados: no lo borres."
+      },
+      {
+        "title": "Validar el Caddyfile",
+        "cmd": "docker run --rm -v {{dir}}/conf:/etc/caddy caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile",
+        "desc": "Debe terminar con <b>Valid configuration</b>. Corrélo después de cada cambio."
+      },
+      {
+        "title": "Arrancar Caddy y ver la emisión de certificados",
+        "cmd": "cd {{dir}} && docker compose up -d && docker compose logs -f caddy",
+        "desc": "Esperá <b>certificate obtained successfully</b> por cada dominio y salí con Ctrl+C. Un error ACME suele ser DNS mal apuntado o el puerto 80 cerrado."
+      },
+      {
+        "title": "Probar HTTPS",
+        "cmd": "curl -I https://{{dominio}} && curl -I https://{{api_dominio}}",
+        "desc": "Ambos deben responder con un código HTTP sin error de certificado."
+      },
+      {
+        "title": "Recargar tras editar el Caddyfile",
+        "cmd": "cd {{dir}} && docker compose exec -w /etc/caddy caddy caddy reload",
+        "desc": "Aplica cambios sin cortar conexiones. Si la config es inválida, Caddy la rechaza y sigue con la anterior."
+      }
+    ]
   }
 ]

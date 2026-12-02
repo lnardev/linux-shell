@@ -594,6 +594,115 @@
     ]
   },
   {
+    "id": "caddy",
+    "title": "Caddy",
+    "desc": "Servidor web / proxy reverso con HTTPS automático (Let's Encrypt): Caddyfile, apps en Docker y certificados.",
+    "items": [
+      {
+        "cmd": "sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl\ncurl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg\ncurl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list\nsudo chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list\nsudo apt update && sudo apt install -y caddy",
+        "desc": "Instala Caddy desde el repositorio oficial (Debian/Ubuntu). Queda como servicio systemd <b>caddy</b>.",
+        "flags": "Fuente: caddyserver.com/docs/install. La config vive en <b>/etc/caddy/Caddyfile</b>."
+      },
+      {
+        "cmd": "sudo systemctl status caddy",
+        "desc": "Estado actual del servicio Caddy (instalación nativa)."
+      },
+      {
+        "cmd": "sudo systemctl reload caddy",
+        "desc": "Aplica cambios del Caddyfile sin cortar conexiones (recarga en caliente).",
+        "flags": "Si la config es inválida, Caddy la rechaza y sigue con la anterior."
+      },
+      {
+        "cmd": "caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile",
+        "desc": "Valida el Caddyfile antes de recargar.",
+        "flags": "Corré esto SIEMPRE antes de <b>reload</b>."
+      },
+      {
+        "cmd": "sudo caddy fmt --overwrite /etc/caddy/Caddyfile",
+        "desc": "Formatea el Caddyfile (indentación y llaves) y lo sobrescribe."
+      },
+      {
+        "cmd": "sudo journalctl -u caddy --no-pager -n 100",
+        "desc": "Últimas 100 líneas del log de Caddy: errores de config y emisión de certificados.",
+        "flags": "Buscá <b>certificate obtained successfully</b> para confirmar el HTTPS. Usá <b>-f</b> para seguir en vivo."
+      },
+      {
+        "cmd": "sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw allow 443/udp",
+        "desc": "Abre los puertos que Caddy necesita: 80 (reto ACME y redirección), 443/tcp (HTTPS) y 443/udp (HTTP/3).",
+        "flags": "Sin el 80 y el 443 abiertos y el DNS apuntando al servidor, Let's Encrypt no puede emitir el certificado."
+      },
+      {
+        "cmd": "sudo systemctl disable --now nginx",
+        "desc": "Detiene y deshabilita Nginx para liberar los puertos 80/443 antes de usar Caddy.",
+        "warn": "Los sitios servidos por Nginx dejan de responder. Migrá su config a Caddy antes.",
+        "danger": true
+      },
+      {
+        "cmd": "sudo tee /etc/caddy/Caddyfile > /dev/null <<'EOF'\n{\n    email admin@ejemplo.com\n}\n\nejemplo.com {\n    reverse_proxy 127.0.0.1:3000\n}\nEOF",
+        "desc": "Sitio mínimo: proxy reverso a una app local con certificado HTTPS automático.",
+        "flags": "El bloque global <b>email</b> es opcional (avisos de Let's Encrypt). Con solo poner el dominio, Caddy obtiene y renueva el certificado y redirige HTTP → HTTPS."
+      },
+      {
+        "cmd": "ejemplo.com {\n    handle_path /api/* {\n        reverse_proxy backend:8080\n    }\n    handle {\n        reverse_proxy frontend:80\n    }\n}",
+        "desc": "Frontend y backend en el mismo dominio: <code>/api/*</code> va al contenedor <b>backend</b>, el resto al <b>frontend</b>.",
+        "flags": "<b>handle_path</b> quita el prefijo /api antes de reenviar; usá <b>handle</b> si el backend espera recibir /api."
+      },
+      {
+        "cmd": "app.ejemplo.com {\n    reverse_proxy frontend:80\n}\n\napi.ejemplo.com {\n    reverse_proxy backend:8080\n}",
+        "desc": "Un subdominio por servicio: cada bloque obtiene su propio certificado.",
+        "flags": "Los nombres <b>frontend</b>/<b>backend</b> se resuelven si Caddy y los contenedores comparten red Docker."
+      },
+      {
+        "cmd": "ejemplo.com {\n    root * /srv/frontend/dist\n    encode zstd gzip\n    try_files {path} /index.html\n    file_server\n}",
+        "desc": "Sirve un frontend SPA ya compilado (React, Vue, Angular) sin contenedor extra.",
+        "flags": "<b>try_files</b> devuelve index.html para rutas del router del cliente."
+      },
+      {
+        "cmd": "(seguridad) {\n    encode zstd gzip\n    header {\n        Strict-Transport-Security \"max-age=31536000; includeSubDomains\"\n        X-Content-Type-Options nosniff\n        Referrer-Policy strict-origin-when-cross-origin\n        -Server\n    }\n}\n\nejemplo.com {\n    import seguridad\n    reverse_proxy frontend:80\n}",
+        "desc": "Snippet reutilizable con compresión y cabeceras de seguridad, importado en cada sitio.",
+        "flags": "<b>-Server</b> elimina la cabecera que revela el servidor."
+      },
+      {
+        "cmd": "www.ejemplo.com {\n    redir https://ejemplo.com{uri} permanent\n}",
+        "desc": "Redirige www al dominio principal (301) conservando la ruta."
+      },
+      {
+        "cmd": "{\n    acme_ca https://acme-staging-v02.api.letsencrypt.org/directory\n}",
+        "desc": "Bloque global para usar el entorno de pruebas de Let's Encrypt mientras configurás.",
+        "flags": "Evita los límites de emisión. Los certificados de staging no son confiables: quitá esta línea al terminar."
+      },
+      {
+        "cmd": "docker network create proxy",
+        "desc": "Crea una red Docker compartida entre Caddy y tus apps.",
+        "flags": "Caddy alcanza cada contenedor por su nombre (ej. <b>backend:8080</b>) sin publicar puertos al host."
+      },
+      {
+        "cmd": "docker network connect proxy backend",
+        "desc": "Conecta un contenedor existente a la red <b>proxy</b>.",
+        "warn": "Un puerto publicado con -p 3000:3000 se expone en todas las interfaces y Docker se salta UFW. Quitá ports: de las apps o usá 127.0.0.1:3000:3000."
+      },
+      {
+        "cmd": "docker run -d --name caddy --restart unless-stopped --network proxy -p 80:80 -p 443:443 -p 443:443/udp -v /opt/caddy/conf:/etc/caddy -v caddy_data:/data -v caddy_config:/config caddy:2",
+        "desc": "Ejecuta Caddy como contenedor en la red <b>proxy</b> con HTTPS y HTTP/3.",
+        "flags": "Montá el <b>directorio</b> conf, no el archivo Caddyfile (los editores cambian el inode y rompen el reload). <b>caddy_data</b> guarda los certificados: no lo borres."
+      },
+      {
+        "cmd": "docker exec -w /etc/caddy caddy caddy reload",
+        "desc": "Recarga el Caddyfile dentro del contenedor sin reiniciarlo.",
+        "flags": "Con Compose: <b>docker compose exec -w /etc/caddy caddy caddy reload</b>."
+      },
+      {
+        "cmd": "docker logs -f caddy",
+        "desc": "Sigue los logs del contenedor Caddy (errores y emisión de certificados)."
+      },
+      {
+        "cmd": "curl -I https://ejemplo.com",
+        "desc": "Comprueba que el sitio responde por HTTPS y muestra las cabeceras.",
+        "flags": "Un error de certificado suele indicar DNS mal apuntado o puertos 80/443 cerrados."
+      }
+    ]
+  },
+  {
     "id": "docker",
     "title": "Docker",
     "desc": "Contenedores para desplegar tus apps de forma aislada y reproducible.",
