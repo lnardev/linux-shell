@@ -4,7 +4,7 @@
 
 ## ¿Qué es esto?
 
-Una **cheat-sheet interactiva** con todos los comandos de Linux que necesitás para administrar un VPS: sistema, archivos, red, firewall, servicios, Docker, Nginx y más. Diseñada para ser una referencia rápida — abrís el HTML en el browser y listo.
+Una **cheat-sheet interactiva** con todos los comandos de Linux que necesitás para administrar un VPS: sistema, archivos, red, firewall, servicios, Docker, Nginx, Caddy y más. Diseñada para ser una referencia rápida — abrís el HTML en el browser y listo.
 
 ## 🚀 Cómo usarlo
 
@@ -27,8 +27,8 @@ open http://localhost:8000   # macOS
 
 - **Búsqueda en tiempo real** — filtrá comandos escribiendo en la barra superior (o presioná `/`)
 - **Copia con un clic** — cada comando tiene un botón de copiar para pegarlo directo en la terminal, con resaltado de sintaxis
-- **23 categorías** organizadas por tema (el contador del footer se calcula solo)
-- **5 playbooks** — recetas paso a paso (hardening de VPS, deploy Node + PM2 + Nginx + SSL, diagnóstico de servidor lento, swap, backup de MySQL) con variables editables (`usuario`, `dominio`...) que se aplican a todos los comandos, progreso por paso y botón *copiar como script* (los pasos peligrosos salen comentados)
+- **24 categorías** organizadas por tema (el contador del footer se calcula solo)
+- **6 playbooks** — recetas paso a paso (hardening de VPS, deploy Node + PM2 + Nginx + SSL, diagnóstico de servidor lento, swap, backup de MySQL, Caddy con HTTPS para apps Docker) con variables editables (`usuario`, `dominio`...) que se aplican a todos los comandos, progreso por paso y botón *copiar como script* (los pasos peligrosos salen comentados)
 - **Enlaces directos** — `#pb-<id>` para un playbook, `#c-<categoria>-<n>` para un comando (botón de enlace en cada comando)
 - **HTML saneado** — solo se permiten `<b>`, `<i>`, `<code>` y `<br>` en los textos del JSON
 - **Sin dependencias** — HTML, CSS y JS planos, sin build ni paquetes
@@ -73,19 +73,20 @@ linux-commands/
 | 08 | iptables (firewall del kernel) | Reglas directas, política por defecto, persistencia |
 | 09 | SSH y acceso remoto | Endurecimiento y autenticación por llaves |
 | 10 | Nginx | Servidor web / proxy reverso, SSL |
-| 11 | Docker | Contenedores, volúmenes, redes, compose |
-| 12 | Bases de datos (MySQL/MariaDB) | Conectar, crear usuarios, permisos |
-| 13 | Systemd (servicios) | Control de servicios, autoarranque |
-| 14 | Logs y journalctl | Diagnóstico de fallas |
-| 15 | Cron y tareas programadas | Automatización de backups y limpiezas |
-| 16 | Gestión de paquetes | apt, dpkg, actualizaciones |
-| 17 | Seguridad | fail2ban, hardening, auditorías |
-| 18 | Backups y transferencia | rsync, dumps de BD, programación |
-| 19 | Monitoreo y disco | Uso de disco, RAM, herramientas visuales |
-| 20 | Bash y configuración de shell | Alias, variables, prompt, historial |
-| 21 | PM2 (gestor de procesos Node.js) | Reinicios, cluster, logs de Node |
-| 22 | Git y despliegue | Clonar, deploy keys, actualizar producción |
-| 23 | Gestión de usuarios | Crear usuarios, grupos, sudoers, bloqueos y auditoría |
+| 11 | Caddy | Proxy reverso con HTTPS automático, apps en Docker |
+| 12 | Docker | Contenedores, volúmenes, redes, compose |
+| 13 | Bases de datos (MySQL/MariaDB) | Conectar, crear usuarios, permisos |
+| 14 | Systemd (servicios) | Control de servicios, autoarranque |
+| 15 | Logs y journalctl | Diagnóstico de fallas |
+| 16 | Cron y tareas programadas | Automatización de backups y limpiezas |
+| 17 | Gestión de paquetes | apt, dpkg, actualizaciones |
+| 18 | Seguridad | fail2ban, hardening, auditorías |
+| 19 | Backups y transferencia | rsync, dumps de BD, programación |
+| 20 | Monitoreo y disco | Uso de disco, RAM, herramientas visuales |
+| 21 | Bash y configuración de shell | Alias, variables, prompt, historial |
+| 22 | PM2 (gestor de procesos Node.js) | Reinicios, cluster, logs de Node |
+| 23 | Git y despliegue | Clonar, deploy keys, actualizar producción |
+| 24 | Gestión de usuarios | Crear usuarios, grupos, sudoers, bloqueos y auditoría |
 
 ## 🛠️ Cómo editar / contribuir
 

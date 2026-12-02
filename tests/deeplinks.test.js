@@ -11,8 +11,8 @@ test('real playbooks.json passes validatePlaybooks', () => {
   assert.deepEqual(validatePlaybooks(playbooks), []);
 });
 
-test('playbooks.json has the 5 planned playbooks', () => {
-  assert.deepEqual(playbooks.map((p) => p.id), ['hardening', 'deploy-node', 'servidor-lento', 'swap-vps', 'backup-mysql']);
+test('playbooks.json has the 6 planned playbooks', () => {
+  assert.deepEqual(playbooks.map((p) => p.id), ['hardening', 'deploy-node', 'servidor-lento', 'swap-vps', 'backup-mysql', 'caddy-docker']);
 });
 
 test('playbook ids never collide with category ids', () => {
